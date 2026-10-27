@@ -31,219 +31,99 @@ That does not eliminate the need for runtime checks. The compiler can prove or r
 This compiler/runtime boundary is one of the areas where I would especially value help from experienced compiler developers.
 
 ---
-
 # Help wanted
 
-The project is broad, but there are several relatively independent contribution tracks.
+Contributions to **HybridCPU-v2** and **SingNextOS** are welcome. The main areas are:
 
-## 1. Compiler / Roslyn / lowering
+## 1. Compiler / .NET / Roslyn — highest priority
 
-**This is the highest-priority area.**
+- Improve Roslyn analyzers, source generators, and diagnostics for kernel, SIP, capabilities, memory ownership, and security.
+- Develop HybridCPU VLIW lowering, scheduling, and compiler/runtime conformance tests.
+- Explore JIT/NativeAOT integration, compilation profiles, and heterogeneous execution (VectorStream, MatrixTile, DSC, accelerators).
+- Use runtime telemetry to guide optimization without treating it as an authority source.
 
-Relevant existing pieces include Roslyn architecture/security analyzers and generators in SingNextOS, static ManagedCap admission, HybridCPU typed-slot facts, compiler/runtime contract validation, and guarded lowering for heterogeneous execution.
-
-Useful contributions include:
-
-* improving Roslyn analyzers for kernel, SIP, driver, capability, ownership, and unsafe-code rules;
-* extending source generators for typed SIP protocols and security sentries;
-* making compiler diagnostics clearer and easier to act on;
-* implementing or reviewing HybridCPU lowering and bundle construction;
-* strengthening compiler/runtime conformance tests;
-* using runtime telemetry as compiler optimization feedback without making telemetry an authority source;
-* investigating JIT/NativeAOT integration for SingNextOS profiles;
-* exploring profile-driven compilation for kernel, SIP/service, driver, and application components;
-* designing safe lowering for VectorStream, MatrixTile, DSC and external-accelerator operations;
-* building differential tests between compiler assumptions and runtime legality.
-
-A central design constraint is:
-
-```text
-compiler metadata != runtime legality
-```
-
-The compiler may be stricter than the runtime, but stale or forged compiler metadata must never silently become the correctness authority.
+**Core rule:** Compiler metadata must never override runtime legality.
 
 ## 2. FPGA / SpinalHDL
 
-I would like help creating an FPGA implementation path and, specifically, translating the executable HybridCPU ISE model into **SpinalHDL** in a disciplined way.
+Help translate the HybridCPU ISE architectural model into **SpinalHDL**, using the ISE as the executable reference.
 
-The goal is not a mechanical line-by-line rewrite of C# into HDL. The ISE should remain the executable architectural reference, while the HDL implementation is checked against it.
+Priorities include:
+- C# ↔ HDL co-simulation and differential testing;
+- VLIW decoding, typed lanes, scheduling, and register/commit logic;
+- gradual support for Stream/Vector, MatrixTile, DMA, and accelerators.
 
-A useful staged approach would be:
+Experience with SpinalHDL, Verilog, Verilator, FPGA, or formal verification is especially welcome.
 
-1. define the hardware-visible architectural contract;
-2. build a C# ↔ HDL differential/co-simulation harness;
-3. implement bundle transport/decode and one small closed execution contour;
-4. add typed-lane admission and scheduling;
-5. implement register/rename/commit and retire-visible state;
-6. add replay/evidence behavior;
-7. expand into Stream/Vector, MatrixTile, DMA/DSC and accelerator paths;
-8. continuously compare HDL behavior against the ISE reference tests.
+## 3. GUI debugger / architecture explorer
 
-Contributors with experience in **SpinalHDL, Verilog/SystemVerilog, Verilator, FPGA toolchains, formal verification, VLIW/SMT pipelines, cache/DMA protocols, or accelerator interfaces** would be extremely valuable.
+Develop an interactive debugger and monitor (existing WinForms foundations are available) for:
 
-Even a small first milestone — for example a reproducible co-simulation harness and one verified execution lane — would materially move the project forward.
+- VLIW bundles, lanes, scheduling, and pipeline state;
+- register allocation, retire, replay, and legality decisions;
+- Stream/MatrixTile/DSC and accelerator activity;
+- capabilities, memory ownership, resources, and SIP;
+- QEMU/CXL and virtualization diagnostics.
 
-## 3. GUI debugger / monitor / architecture explorer
-
-Both projects already expose architecture-relevant diagnostics and telemetry. I would like to turn that data into a useful interactive debugger/monitor instead of relying only on logs and test output.
-
-Possible views:
-
-* VLIW bundle and per-slot/lane visualization;
-* Stage A / Stage B admission decisions;
-* legality decisions and reject reasons;
-* per-virtual-thread scheduling;
-* pipeline and retire timeline;
-* replay/template/certificate activity;
-* register rename/commit state;
-* Stream/MatrixTile/DSC/L7 activity;
-* memory publication and fence events;
-* capability lineage and Region ownership;
-* resource reservation/settlement;
-* SIP/session/invocation lifecycle;
-* external-operation state;
-* virtualization/CXL provider activity.
-
-A good tool should make an important distinction visible:
-
-```text
-evidence != authority
-completion != publication
-mapping != ownership
-```
-
-The GUI(i have base WinForms projects) could become a common observability surface for the software ISE, tests, QEMU/provider models, and later FPGA hardware.
-
+The goal is a shared visualization tool for the ISE, tests, QEMU, and future FPGA implementations.
 
 ## 4. QEMU / virtualization / CXL
 
-SingNextOS already has provider-neutral virtualization and CXL/fabric architecture, while HybridCPU-v2 has virtualization/SecureCompute work and explicit memory/DMA/accelerator boundaries.
+Extend the existing QEMU/CXL research environment with:
 
-I would like to add a **QEMU-based executable integration environment**, especially for CXL and virtualization work.
+- PCIe/CXL, MMIO, IRQ, DMA, and IOMMU experiments;
+- device/provider models and memory visibility tests;
+- fault injection, recovery, and lifecycle validation;
+- integration tests and trace visualization.
 
-Possible work items:
+QEMU is an execution/test environment, **not a source of OS authority**. Emulated coherence does not imply ownership or publication.
 
-* QEMU device/backend models for selected HybridCPU/SingNextOS provider contracts;
-* a reference CXL.io / CXL.mem / CXL.cache environment;
-* virtual MMIO/IRQ/DMA paths;
-* memory-placement and visibility experiments;
-* IOMMU/coherency experiments behind explicit feature gates;
-* nested-domain/virtual-device test scenarios;
-* fault injection and disconnect/reconciliation tests;
-* trace bridging into the GUI monitor;
-* CI scenarios that run the same semantic tests against host/model, QEMU, and eventually FPGA backends.
+## 5. Verification / testing / documentation
 
-QEMU should be treated as an executable provider/backend, not as a source of SingNextOS authority. Likewise, emulated CXL coherence must not silently imply ownership, publication, or replay safety.
+Contributions include:
+- compiler/runtime and ISE/HDL differential tests;
+- fuzzing, concurrency, rollback, and security tests;
+- formal invariants and reproducible benchmarks;
+- documentation, examples, and architecture diagrams.
 
-Experience with **QEMU internals, PCIe/CXL, IOMMU, device emulation, virtualization, memory models, or Linux/KVM test infrastructure** would be especially helpful.
-
-## 5. Verification, tests, formal methods, and documentation
-
-There is also a lot of useful work for contributors who do not want to own a large subsystem.
-
-Examples:
-
-* property-based tests for authority and lifecycle state machines;
-* replay/rollback and retire-order tests;
-* compiler/runtime differential tests;
-* negative tests for forbidden or stale authority;
-* concurrency/race tests;
-* model-vs-provider conformance suites;
-* ISE-vs-HDL differential testing;
-* fuzzing decoders, descriptors, sideband metadata, and protocol state machines;
-* formalization of small invariants;
-* reproducible benchmarks;
-* documentation review and architecture diagrams;
-* small examples that demonstrate one feature end-to-end.
-
-The projects intentionally use a conservative claim discipline: parser support, telemetry, fake backends, DTOs, or successful model execution are not treated as proof of production behavior.
+Small, independently verifiable contributions are especially valuable.
 
 ---
 
 # Good first contributions
 
-You do **not** need to understand the whole architecture before helping.
+A focused Roslyn rule, improved diagnostic, ISE trace viewer, WinForms timeline, SpinalHDL test lane, QEMU device test, or a documented reproducible test case makes a useful first PR.
 
-Some reasonable first PRs could be:
-
-* add a focused Roslyn analyzer rule with tests;
-* improve one compiler diagnostic and its documentation;
-* create a minimal ISE trace reader;
-* build a small GUI timeline for retire/replay events;
-* export a stable machine-readable trace from one subsystem;
-* add a compiler/runtime agreement test;
-* create a SpinalHDL skeleton plus C#/Verilator differential-test harness;
-* model one QEMU MMIO/DMA device path;
-* add a CXL provider test scenario;
-* fuzz one parser or descriptor boundary;
-* write a small architecture example and validate it against current code/tests.
-
-If you are unsure where your background fits, please open a GitHub Discussion or Issue and describe what you are interested in: compiler, .NET runtime, OS design, FPGA, SpinalHDL, QEMU, CXL, GUI/debugging, verification, or documentation.
+You do **not** need to understand the entire architecture to contribute.
 
 ---
 
 # Contribution principles
 
-Please keep changes aligned with a few core rules:
+- **Executable code and tests take precedence over documentation.**
+- **Authority stays with its designated owner.**
+- Compiler metadata, telemetry, and provider evidence are not authority.
+- Completion is not publication; mapping or CXL coherence is not ownership.
+- Unsupported operations must fail safely.
+- New architectural claims need reproducible evidence.
+- Prefer focused, reviewable changes.
 
-* **Live code and executable tests outrank prose.**
-* **Authority must remain with its defined owner.**
-* **Compiler metadata, telemetry, identity, mapping, and provider receipts are not authority by themselves.**
-* **Completion is not automatically publication.**
-* **CXL coherence is not automatically ownership.**
-* **Unsupported features should fail closed rather than silently degrade.**
-* **New architectural claims should come with executable evidence.**
-* **Hardware and emulator implementations should preserve the same externally visible semantic boundaries.**
-* **Prefer small, reviewable milestones over large speculative rewrites.**
-
-For architecture-changing work, a PR should ideally explain:
-
-```text
-What invariant is affected?
-Who owns the authoritative state?
-Where is the transition/linearization point?
-What becomes externally visible, and when?
-What happens on failure, cancellation, restart, or stale state?
-What tests demonstrate the claim?
-```
+For architecture-changing PRs, explain the affected invariant, authority owner, transition point, failure behavior, and supporting tests.
 
 ---
 
-# Where to start reading
+# Getting started
 
-### HybridCPU-v2
+- **HybridCPU-v2:** https://github.com/yuriyyak23/HybridCPU-v2
+- **SingNextOS:** https://github.com/yuriyyak23/SingNextOS
 
-Start with the repository README and then follow its current reading order into the WhiteBooks, operational semantics, validation baseline, evidence matrix, compiler/runtime contract, Stream/MatrixTile/DSC/L7 documentation, and virtualization/SecureCompute material.
+Start with each repository's README, architecture documentation, tests, and current build instructions.
 
-https://github.com/yuriyyak23/HybridCPU-v2
+Use the repository's `global.json` and build scripts rather than assuming a particular SDK version.
 
-### SingNextOS
+**Want to help?** Open an Issue, join GitHub Discussions, submit a PR, review code, or contribute FPGA/CI resources.
 
-Start with the repository README, the vNext architecture/authority/resource documents, SingCap-M material, HybridCPU integration whitebook, external requirements, Roslyn analyzers/generators, runtime, provider abstractions, and tests.
-
-https://github.com/yuriyyak23/SingNextOS
-
-Please use each repository's current `global.json`, build scripts, and validation instructions rather than assuming a particular SDK/toolchain version from this document.
-
----
-
-# How to help
-
-You can help by:
-
-* opening design/implementation Issues;
-* joining GitHub Discussions;
-* reviewing architecture or code;
-* submitting small focused PRs;
-* implementing one of the tracks above;
-* running tests on different systems;
-* donating FPGA/CI/compute resources;
-* helping with documentation and examples;
-* connecting the project with compiler, FPGA, OS, virtualization, QEMU, or CXL developers.
-
-I am particularly interested in collaborators who enjoy working across boundaries: **compiler ↔ runtime, OS ↔ architecture, emulator ↔ RTL, and semantic model ↔ real hardware**.
-
+Collaboration across **compiler ↔ runtime, OS ↔ hardware, emulator ↔ FPGA, and architecture ↔ verification** is particularly welcome.
 ---
 
 # Sponsorship
