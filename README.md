@@ -1,9 +1,11 @@
-# HybridCPU-v2 + SingNextOS — Community Help Wanted🤔
+# HybridCPU-v2, SingNextOS & CircuitWeave — Community Help Wanted 🤔
 
-I am looking for developers, researchers, hardware engineers, and systems people who would like to help move **HybridCPU-v2** and **SingNextOS** from a fairly detailed research architecture toward stronger compiler, emulator, hardware, tooling, and integration implementations.
+I am looking for developers, researchers, hardware engineers, and systems people who would like to help develop **HybridCPU-v2**, **SingNextOS**, and the experimental **CircuitWeave** hardware toolchain, and to make their implementations, tests, and integration stronger.
 
 * **HybridCPU-v2:** https://github.com/yuriyyak23/HybridCPU-v2
 * **SingNextOS:** https://github.com/yuriyyak23/SingNextOS
+* **CircuitWeave:** https://github.com/yuriyyak23/CircuitWeave
+* **CircuitWeave Studio:** https://github.com/yuriyyak23/CircuitWeave.Studio
 * **Base HybridCPU research paper:** https://zenodo.org/records/20137443
 
 ## The idea
@@ -33,7 +35,7 @@ This compiler/runtime boundary is one of the areas where I would especially valu
 ---
 # Help wanted
 
-Contributions to **HybridCPU-v2** and **SingNextOS** are welcome. The main areas are:
+Contributions to **HybridCPU-v2**, **SingNextOS**, **CircuitWeave**, and **CircuitWeave Studio** are welcome. The main areas are:
 
 ## 1. Compiler / .NET / Roslyn — highest priority
 
@@ -44,16 +46,20 @@ Contributions to **HybridCPU-v2** and **SingNextOS** are welcome. The main areas
 
 **Core rule:** Compiler metadata must never override runtime legality.
 
-## 2. FPGA / SpinalHDL
+## 2. CircuitWeave / FPGA / ASIC — active hardware direction
 
-Help translate the HybridCPU ISE architectural model into **SpinalHDL**, using the ISE as the executable reference.
+[**CircuitWeave**](https://github.com/yuriyyak23/CircuitWeave) and [**CircuitWeave Studio**](https://github.com/yuriyyak23/CircuitWeave.Studio) are the active direction I am exploring for a C#-based path toward FPGA and ASIC simulation and, eventually, hardware implementation of HybridCPU. CircuitWeave Core owns hardware admission, HWIR, RTL generation and publication; Studio provides a workbench for preparing inputs, requesting supported builds and inspecting artifacts. The HybridCPU ISE is the reference model for selected comparisons.
 
-Priorities include:
-- C# ↔ HDL co-simulation and differential testing;
-- VLIW decoding, typed lanes, scheduling, and register/commit logic;
-- gradual support for Stream/Vector, MatrixTile, DMA, and accelerators.
+**An honest note:** I am not an HLS or RTL specialist. CircuitWeave and CircuitWeave Studio are experimental, proof-of-concept research projects intended to explore and gather evidence for HybridCPU FPGA/ASIC simulation. They are not a production-ready hardware flow, a validated complete HybridCPU implementation, or proof of FPGA/ASIC correctness. Selected bounded inputs have produced candidate artifacts; general C# support, end-to-end HybridCPU RTL equivalence and physical signoff remain separate goals requiring independent verification. See the [Core status](https://github.com/yuriyyak23/CircuitWeave/blob/master/docs/current/STATUS.md), [Studio status](https://github.com/yuriyyak23/CircuitWeave.Studio/blob/master/docs/current/STATUS.md), and [open tasks](https://github.com/yuriyyak23/CircuitWeave.Studio/blob/master/docs/current/BLOCKERS.md).
 
-Experience with SpinalHDL, Verilog, Verilator, FPGA, or formal verification is especially welcome.
+I would especially welcome help with:
+
+- reviewing C# hardware semantics, admission rules, HWIR and generated RTL;
+- building reproducible simulation and differential tests against the ISE, with exact inputs and independent evidence;
+- FPGA synthesis, ASIC-oriented experiments, tooling, constraints and verification;
+- documenting limitations and reviewing the overall approach.
+
+**Other experimental routes are welcome:** if Intel FPGA boards and software or SystemC are more convenient for you, feel free to use them for independent experiments or comparisons. They are optional contributor choices; please document the setup, scope and results.
 
 ## 3. GUI debugger / architecture explorer
 
@@ -92,7 +98,7 @@ Small, independently verifiable contributions are especially valuable.
 
 # Good first contributions
 
-A focused Roslyn rule, improved diagnostic, ISE trace viewer, WinForms timeline, SpinalHDL test lane, QEMU device test, or a documented reproducible test case makes a useful first PR.
+A focused Roslyn rule, improved diagnostic, ISE trace viewer, debugger timeline, bounded CircuitWeave test, QEMU device test, or a documented reproducible test case makes a useful first PR.
 
 You do **not** need to understand the entire architecture to contribute.
 
@@ -116,6 +122,8 @@ For architecture-changing PRs, explain the affected invariant, authority owner, 
 
 - **HybridCPU-v2:** https://github.com/yuriyyak23/HybridCPU-v2
 - **SingNextOS:** https://github.com/yuriyyak23/SingNextOS
+- **CircuitWeave:** https://github.com/yuriyyak23/CircuitWeave
+- **CircuitWeave Studio:** https://github.com/yuriyyak23/CircuitWeave.Studio
 
 Start with each repository's README, architecture documentation, tests, and current build instructions.
 
@@ -149,7 +157,7 @@ For security, please do **not** share personal account passwords or private cred
 
 # Current status
 
-These are research projects, not production-ready general-purpose CPU/OS products.
+These are research projects, not production-ready general-purpose CPU/OS products or a qualified FPGA/ASIC implementation. CircuitWeave and CircuitWeave Studio remain experimental; their current capabilities and evidence are documented in their repositories.
 
 The architecture is deliberately being developed with explicit implementation/evidence boundaries. Some contours are executable today, some are model/helper-level, and others are future-gated. Contributions that make one boundary more executable, testable, reproducible, or understandable are valuable.
 
