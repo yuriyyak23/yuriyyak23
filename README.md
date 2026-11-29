@@ -59,7 +59,7 @@ I would especially welcome help with:
 - FPGA synthesis, ASIC-oriented experiments, tooling, constraints and verification;
 - documenting limitations and reviewing the overall approach.
 
-**Other experimental routes are welcome:** if Intel FPGA boards and software or SystemC are more convenient for you, feel free to use them for independent experiments or comparisons. They are optional contributor choices; please document the setup, scope and results.
+**Other experimental routes are welcome:** if Intel FPGA boards and software or SystemC are more convenient for you, feel free to use https://github.com/yuriyyak23/HybridCPU-FPGA them for independent experiments or comparisons. They are optional contributor choices; please document the setup, scope and results.
 
 ## 3. GUI debugger / architecture explorer
 
